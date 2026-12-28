@@ -1,0 +1,14 @@
+{
+  "name": "lecture-note-styles",
+  "displayName": "Lecture Note Styles",
+  "description": "Colors and labels for the callouts used in lecture notes (key, intuition, derivation, example, warning, aside), and highlights for key ideas.",
+  "version": "1.1.1",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": { "vscode": "^1.125.0" },
+  "categories": ["Other"],
+  "extensionDependencies": ["saeris.markdown-github-alerts"],
+  "contributes": {
+    "markdown.previewStyles": ["./lecture-notes.css"]
+  }
+}

@@ -1,0 +1,166 @@
+/*
+  Lecture note styles for VS Code's built-in Markdown preview.
+
+  The callout syntax (> [!type] Title) is rendered by the extension
+  saeris.markdown-github-alerts. This file sets the color, emoji, and label
+  of each type, so a note only has to write the type and the title.
+
+  The .markdown-alert[data-alert=...] selectors are deliberately more specific
+  than that extension's own rules, which would otherwise win.
+*/
+
+/* ── Colors ─────────────────────────────────────────────────────────────── */
+
+body {
+  --ln-key: #c62828;
+  --ln-intuition: #7b3fb5;
+  --ln-derivation: #46627a;
+  --ln-example: #1558b0;
+  --ln-warning: #b45309;
+  --ln-aside: #6b7280;
+  --ln-recall: #1a7f37;
+  --ln-mark: #fff0a0;
+  --ln-tint: 6%;
+}
+
+body.vscode-dark,
+body.vscode-high-contrast:not(.vscode-high-contrast-light) {
+  --ln-key: #ff7b72;
+  --ln-intuition: #c9a1ff;
+  --ln-derivation: #a3b8cc;
+  --ln-example: #7ab8ff;
+  --ln-warning: #ffb057;
+  --ln-aside: #9aa4b0;
+  --ln-recall: #5fd37a;
+  --ln-mark: rgb(255 214 64 / 28%);
+  --ln-tint: 10%;
+}
+
+[data-alert="key"]        { --ln: var(--ln-key); }
+[data-alert="intuition"]  { --ln: var(--ln-intuition); }
+[data-alert="derivation"] { --ln: var(--ln-derivation); }
+[data-alert="example"]    { --ln: var(--ln-example); }
+[data-alert="warning"]    { --ln: var(--ln-warning); }
+[data-alert="aside"]      { --ln: var(--ln-aside); }
+
+/* ── Emoji and label of each type ───────────────────────────────────────── */
+
+[data-alert="key"]        > .markdown-alert-title::before { content: "📌 KEY"; }
+[data-alert="intuition"]  > .markdown-alert-title::before { content: "💡 INTUITION"; }
+[data-alert="derivation"] > .markdown-alert-title::before { content: "🧮 DERIVATION"; }
+[data-alert="example"]    > .markdown-alert-title::before { content: "✏️ EXAMPLE"; }
+[data-alert="warning"]    > .markdown-alert-title::before { content: "⚠️ WARNING"; }
+[data-alert="aside"]      > .markdown-alert-title::before { content: "💬 ASIDE"; }
+
+.markdown-alert:is([data-alert="key"], [data-alert="intuition"], [data-alert="derivation"],
+    [data-alert="example"], [data-alert="warning"], [data-alert="aside"]) {
+  border: 0;
+  border-inline-start: 4px solid var(--ln);
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--ln) var(--ln-tint), transparent);
+  padding: 0.8rem 1.1rem;
+  margin-block: 1.4rem;
+
+  > .markdown-alert-title {
+    display: block;
+    color: var(--ln);
+    font-weight: 600;
+    margin-block-end: 0.6rem;
+  }
+
+  > .markdown-alert-title::before {
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-inline-end: 0.8em;
+  }
+
+  > .markdown-alert-title > svg { display: none; }
+}
+
+/* ── What sets each type apart, besides its color ───────────────────────── */
+
+/* Key results: the only fully framed box, so they stand out while skimming */
+.markdown-alert[data-alert="key"] {
+  border: 2px solid var(--ln);
+  border-inline-start-width: 7px;
+}
+.markdown-alert[data-alert="key"] > .markdown-alert-title { font-size: 1.08em; }
+
+/* Examples: all text and math in blue */
+.markdown-alert[data-alert="example"] { color: var(--ln); }
+
+/* Derivations: no fill. Click the title to fold. */
+.markdown-alert[data-alert="derivation"] {
+  background-color: transparent;
+  border-inline-start-style: double;
+  border-inline-start-width: 6px;
+}
+details.markdown-alert[data-alert="derivation"] > summary::after {
+  content: "▸ show";
+  float: inline-end;
+  font-size: 0.8em;
+  font-weight: 400;
+  opacity: 0.75;
+}
+details.markdown-alert[data-alert="derivation"][open] > summary::after { content: "▾ hide"; }
+
+/* Asides: small and muted, safe to skip */
+.markdown-alert[data-alert="aside"] {
+  background-color: transparent;
+  border-inline-start: 3px dotted var(--ln);
+  color: var(--ln);
+  font-size: 0.92em;
+  padding-block: 0.3rem;
+}
+
+/* ── Colors written in the note ─────────────────────────────────────────── */
+
+/* \color{red} in LaTeX, and <span style="color:green"> for recalls. The same
+   colors, adjusted so they stay readable in light and dark themes. */
+.katex [style*="color:red"] { color: var(--ln-key) !important; }
+[style*="color:green"]      { color: var(--ln-recall) !important; }
+
+/* <mark> for key ideas inside a paragraph. Text keeps the color and weight
+   around it. Highlights with equations need ** inside the tag to render, so
+   that bold is switched off here. */
+mark {
+  background-color: var(--ln-mark);
+  color: inherit;
+  padding: 0.08em 0.25em;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+mark > strong { font-weight: inherit; }
+
+/* ── Layout, only for documents that contain lecture callouts ───────────── */
+
+body:has([data-alert="key"], [data-alert="example"], [data-alert="derivation"]) {
+  max-width: 860px;
+  margin-inline: auto;
+  line-height: 1.65;
+
+  p, ul, ol { margin-block-end: 1em; }
+  li > :is(ul, ol), li > p:last-child { margin-block-end: 0; }
+  .markdown-alert > :last-child { margin-block-end: 0; }
+
+  h2 {
+    margin-block: 3rem 1.2rem;
+    padding-block-end: 0.35rem;
+    border-block-end: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  }
+  h3 { margin-block: 2.2rem 0.9rem; }
+
+  .katex-display { margin-block: 1.1em; overflow-x: auto; overflow-y: hidden; padding-block: 2px; }
+
+  /* Figures and the italic caption below them */
+  p > img:only-child { max-width: min(100%, 680px); }
+  p:has(> img:only-child) { text-align: center; margin-block: 1.6rem 0.4rem; }
+  p:has(> img:only-child) + p:has(> em:only-child) {
+    text-align: center;
+    font-size: 0.92em;
+    opacity: 0.8;
+    margin-block-end: 1.8rem;
+  }
+}
