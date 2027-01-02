@@ -8,7 +8,66 @@ I would like you to create a markdown file of lecture notes. This should be the 
 
 The goal is a note that a motivated beginner could learn the topic from, start to finish, without having attended the lecture or opening another source.
 
-These are guidelines, not hard rules. When two of them conflict, do whatever gives the clearest explanation without being overly redundant.
+These are guidelines, not hard rules, except for the golden rule below, which applies everywhere. When two of them conflict, do whatever gives the clearest explanation without being overly redundant.
+
+### The Golden Rule: Explain From What the Reader Already Has
+
+This rule applies to **every explanation** in the note: section openings, but also each paragraph, derivation step, figure description, example, callout, table, and code walkthrough. Anything new is easiest to take in when it's set against what the reader already has. So whenever something new appears, whether a method, an equation, a term, a step, or a design choice, walk through these moves in plain words:
+
+1. **What we have, and what's wrong with it**: name the current approach, say that it works, then list its problems.
+    - “The previous sections used circles. That works, but it has two problems: the solver can't choose the side, and the constraint is curved.”
+2. **What the real application needs**: say what the choice actually depends on in practice, as a short list, so that the new approach looks necessary rather than arbitrary.
+    - “On a real road, the solver shouldn't pick the side. It depends on which lanes exist, which way they drive, and whether we may cross the line.”
+3. **What we're building on, in plain words**: recall what the earlier result is, give the reader a picture of it, and decode each qualifier that matters.
+    - “Part 7 gives the MPC a lower and an upper limit on $e_y$ at each step. Think of it as a corridor whose width can change from step to step. The limits are parameters, numbers filled in before each solve, and soft: the solver may cross them slightly, at a high cost.”
+4. **The new idea as a change to the old one**: what changes, where, and by how much, with one concrete number. Close with one sentence that puts it in perspective.
+    - “The obstacle narrows that corridor at the steps where the car is beside it, to $-2.66$ m for a Tesla on the lane center. So the obstacle isn't a new kind of constraint: it only changes a few numbers.”
+5. **What the technical properties buy**: translate each one into its consequence the first time it's used.
+    - “Linear” is “a straight-line condition”. “Convex” is “one best answer, which the solver finds quickly and reliably”.
+
+- Use a direct, conversational voice: “That works, but…”, “Think of it as…”, “So…”. Short sentences, concrete nouns, no hedging.
+- **Keep it short**. Each move is a sentence or two, or a short list, and a move that the reader doesn't need can be skipped. This pattern decides the order and the wording of what's already there. It isn't a reason to add paragraphs: replace the old wording with it, and cut whatever it makes redundant.
+- **Scale it to the size of the step**. For a new method, each move is a sentence or a short list. For a small step inside a derivation or a paragraph, the moves shrink to a clause or two: “The bound could use the plan's own $s_k$, but the solver is still choosing it, so the bound would shift while it solves. So it uses the last plan's $\bar s_k$.” For a new term, moves 3 and 5 are often all it needs: “a decision variable, something the solver is still choosing”.
+- At the start of a major section, moves 1 to 3 usually make up its `bigpicture` callout.
+
+#### How it looks on the page
+
+Three rewrites by the author show the format. The explanation is the same as before; what changed is how it's laid out:
+
+1. **One move per short paragraph**, each opened by a signpost word: “So far, we have…”, “Although this works…”, “However,”, “On a real road,…”, “Recall…”, “Once…”, “Therefore,…”. A reader can see the argument's steps from the first words of each paragraph.
+2. **Countable things become a list with a counted lead-in**: “However, two problems:”, “Three pieces set the new limit:”. Each item is a short phrase, bold if it's the point.
+3. **Equations stand alone**. A short lead-in ending in a colon (“For the ego at step $k$ and obstacle $i$:”), then the display equation. Never mid-sentence.
+4. **A `where:` list after every equation with three or more new symbols**, one bullet per symbol, as `symbol: what it is`, including what it's for (e.g. “$d_{min}$: the radius of a circle around $old o_i$ that $old p_k$ may not enter”). One or two symbols can stay inline.
+5. **The figure comes right after the claim or equation it shows**, even inside a `bigpicture` callout if that's where the claim is.
+6. **Stay on the main line**. Explain our version, and only ours. Side facts (what the code gets wrong, a number for one special case, implementation caveats) go in a `warning`, `aside`, or `example`, or later in the note, not in the explanation itself.
+7. **Defer with one sentence**. If a question is answered later, say so and stop: “How big this circle must be is the topic of the rest of this section.” Don't half-answer it.
+8. **Translate in parentheses**: “linear bounds (straight-line limits)”.
+9. **End with the consequence**: after the pieces, one “Therefore,…” or “So…” sentence that says what it means.
+10. **Explain each problem once**. Once a section has argued something (e.g. that the solver can't choose the side), later sections name it in a list item and point back. They don't argue it again.
+
+- **Example** (after): 
+
+    > The previous sections used **circles**: “the ego's circles must stay at least a distance $ar r$ from the obstacle's circles”.
+    >
+    > However, two problems:
+    >
+    > 1. **The solver can't choose the side by itself.**
+    > 2. **The constraint is curved**, which makes the problem harder to solve.
+    >
+    > On a real road, you don't want the solver to pick the side, and instead leave that decision to a separate piece of logic called the **decision layer**, before the MPC runs.
+    >
+    > **Recall** from part 7 that we defined a **corridor**, which gives the MPC a lower and upper limit on the sideways position $e_y$ at each step $k$: *[display equation]*
+    >
+    > These are **linear bounds (straight-line limits)** that keep the problem convex.
+    >
+    > Once the side is chosen, an obstacle just makes the corridor narrower at the steps where the car is next to it: *[figure]*
+    >
+    > Three pieces set the new limit: *[numbered list]*
+    >
+    > Therefore, we don't need to add a new constraint; we just change a few numbers.
+
+    Before, the same content was two dense paragraphs: the problems in one sentence with semicolons, the recall and its qualifiers in another, and the side decision argued a second time after the previous section had already argued it.
+- When revising a note, apply this to every paragraph, not only to the openings.
 
 ### Working From Source Material
 
@@ -29,7 +88,7 @@ These are guidelines, not hard rules. When two of them conflict, do whatever giv
         - **Codebases and scripts**: how the theory is used in practice. Connect the equation to the file/function that implements it.
         - **Diagrams**: figures to recreate
     - Explain an overlapping topic once, using the best parts of each source. If sources disagree, say so and explain which one is right, or under which conditions each one holds.
-- **Refining an existing note**: keep what already works. Fix what's unclear, missing, or wrong instead of rewriting everything.
+- **Refining an existing note**: keep what already works. Fix what's unclear, missing, or wrong instead of rewriting everything. See the Revising an Existing Note section.
 
 ### One Note or a Series
 
@@ -40,6 +99,21 @@ These are guidelines, not hard rules. When two of them conflict, do whatever giv
     - Open each part by picking up where the previous one left off, and end it with the limitation that the next part addresses.
     - Keep the same notation, terminology, and (where possible) the same running example throughout.
     - Don't re-define what an earlier part already defined. Use a short reminder where it's needed (see the Terminology section).
+
+### Revising an Existing Note
+
+This applies whenever an existing note is revised, enhanced, or reformatted, including when a note made with an earlier version of this guide is updated to the current one.
+
+- **Re-apply by rewriting, not by editing**. Treat a re-application as if you were writing the entire note again, from the same material: the same key results, examples, numbers, figures, key sections, and overall order. Write each section fresh from that material, then check it against the old version for anything missing. Figures may be replaced, merged, or deleted if they're obsolete or redundant.
+- **The existing structure is not a constraint**. Don't keep a paragraph, sentence order, list, or subsection split only because it's there. If a guideline would be easier to follow with a different structure, change the structure.
+- **Apply the whole guide, not only the new or requested points**. Re-check every section against every rule: the opening narrative, context before content, the skim path, callout types, figures, math, and concision.
+- **Revise, don't append**. Most fixes should replace text, not add to it:
+    - When adding a callout, highlight, or explanation, remove or shorten what it makes redundant. A `bigpicture` callout replaces the section's opening sentences, and a `key` callout replaces the prose that stated the same result.
+    - Merge sentences that say the same thing in two places.
+    - Move details that a reader doesn't need to follow the argument into a `derivation` or `aside` callout, or into the implementation section.
+- **The result should read as if it was written once**, with the current guide, not as layers of patches.
+- **Check the length**. Compare the word count before and after. Growth should only come from content that was missing. A revision for clarity alone should end up the same length or shorter. If a re-application made the note longer, it was patched, not rewritten: start over.
+- **Keep all the content**. Concision never removes a concept, equation, figure, or step.
 
 ### Sections Guide
 
@@ -79,7 +153,7 @@ Before jumping into the theory of a topic, ease the reader in with a short narra
 - The narrative should be about the actual problem the topic solves. Avoid weird analogies and invented characters.
 - Avoid openings that only announce the topic (e.g. “In this lecture, we will cover 3D reconstruction, an important topic in computer vision”).
 - For abstract topics without an obvious application, the story can be the question that led to it (e.g. a series that should converge but doesn't, or two definitions that seem to contradict each other).
-- Do a smaller version of this (1~3 sentences) whenever a new major section starts, so that no theorem, algorithm, or equation appears without a reason.
+- Do a smaller version of this (1~3 sentences) whenever a new major section starts, so that no theorem, algorithm, or equation appears without a reason. If it states the section's big question and plan, write it as a `bigpicture` callout (see the Visual Structure section). Phrase it with the golden rule (at the top of this guide).
 
 ### Building Up From the Simplest Case
 
@@ -105,6 +179,11 @@ When a topic has multiple layers, start with the simplest version of the problem
 
 - In general, you should write to optimize clarity, legibility, and concision. Cut words, not content: the length should follow how much the source teaches.
 - **Be concise**. For every sentence, ask whether the reader would miss it.
+    - Concise doesn't mean leaving things out. Every explanation, concept, equation, and section that the material needs stays. Concision comes from how it's presented: clearly, compactly, and in the format that a skimmer can take in at a glance.
+    - Put each fact in one place, where a skimmer will look for it (a callout, a table, a highlight), and don't repeat it in the prose around it.
+    - Use the most compact format that stays clear: a table for parallel facts, a numbered list for steps, an equation instead of a sentence that describes it.
+    - Cut filler: hedges, restated conclusions, “note that”, and “it's important to”.
+    - To fix an unclear paragraph, rewrite it rather than adding a sentence to it.
     - Say each thing once. Don't restate in the text what an equation, figure, or callout already shows.
     - Prefer one short sentence over a long one with several clauses.
     - Cut sentences that only announce what comes next (e.g. “Next, let's look at how we can turn this into a force”), unless they give the reason for it.
@@ -192,15 +271,16 @@ The reader should never have to ask “what is this?”, “why am I looking at 
 
 ### Visual Structure
 
-The reader should be able to skim the note and tell key points, examples, derivations, and side remarks apart without reading them. Each kind of content therefore has its own callout type or color.
+The reader should be able to skim the note and tell key points, examples, derivations, and side remarks apart without reading them. Each kind of content therefore has its own callout type or color. What should stand out, and in which order, is covered in the Skim Path section below.
 
-- **Callout types**: use only these six, and always for the same purpose.
+- **Callout types**: use only these seven, and always for the same purpose.
     
     | Type | Looks like | Use it for |
     | --- | --- | --- |
+    | `bigpicture` | 💡 Yellow fill, thick bar | The big question of a section, the plan to answer it, and the big mathematical ideas it builds on, at the start of the section |
     | `key` | 📌 Red frame | Main pointers: theorems, lemmas, laws, principles, and important equations |
-    | `intuition` | 💡 Purple | The big-picture idea behind a result, in 1~3 plain sentences |
-    | `derivation` | 🧮 Gray double line, foldable | Proofs and multi-step derivations |
+    | `intuition` | 🧠 Purple | Why a result makes sense, in 1~3 plain sentences, after the result |
+    | `derivation` | 🧮 Gray double line, foldable | Proofs and multi-step derivations. Supplemental: skipping them must not lose any result |
     | `example` | ✏️ Blue, with blue text and math | Numerical and worked examples |
     | `warning` | ⚠️ Orange | Common mistakes, misconceptions, and conditions where a result stops being valid |
     | `aside` | 💬 Small gray text | Side remarks that can be skipped without losing the thread |
@@ -262,25 +342,90 @@ The reader should be able to skim the note and tell key points, examples, deriva
     
     The planner needs the inverse: <mark>**it knows $\delta$, and wants $s$**</mark>.
     
-    - Use it for the plain-language meaning of a term or equation, the question that a section answers, the conclusion of an argument, and what a result means for the project.
+    - Use it for the plain-language meaning of a term or equation, the question that a section answers, the reason for the result that follows (right before its `key` callout), the conditions or setup that a result is built on, the conclusion of an argument, and what a result means for the project.
     - Use it for key inline equations as well (e.g. <mark>**$\kappa=1/R$**</mark>). If an equation deserves a `key` callout, use that instead.
     - Highlight the phrase that carries the idea, not the entire paragraph. Aim for one or two per subsection, and none where nothing stands out.
     - Highlights aren't bold. Bold is for new terms and list labels.
     - Only if a highlight contains an equation, put `**` inside the `<mark>` tag, around everything (as in the second example). VS Code doesn't render the equation otherwise. The Lecture Note Styles extension shows this text at normal weight, so all highlights look the same.
-    - Don't use them inside `key` callouts (already framed) or headings.
+    - Don't use them inside `key` callouts (already framed) or headings. Inside `bigpicture` callouts they're fine, and show in a darker yellow.
 - **What goes where**:
+    - A `bigpicture` callout says what a section is about to do, and why, before the details. It's the reader's map of the section:
+        - **Where**: at the start of a major section, or of a subsection that introduces a choice the rest of the note builds on. At most one per major section, and only where the reader needs a map of what's coming. Many sections don't.
+        - **Good uses**:
+            - the pieces that the section will cover (e.g. “the MPC changes in three ways: a lateral reference, a heading reference, and a corridor”)
+            - a choice that later sections depend on (e.g. which of three options the project uses, what it looks like, and why)
+            - what a structure contains (e.g. the states of a state machine, and when it moves between them)
+        - **What it contains**, in 2~5 short sentences or a short list: the question, the answer or plan, and why.
+        - **It isn't only words**. It can introduce, or bring back, the big mathematical ideas that the section builds on, as inline or display equations: the quantity being minimized (e.g. $J_{jerk}=\int\dddot d^2dt$), the form everything is written in (e.g. $d=d_{start}+\Delta d\,p(\tau)$), or the one formula the section is organized around (e.g. $e_{y,ref,k}=d(t_k)$). Derived results still go in `key` callouts.
+        - **Use whatever makes it clearer**: bold for the pieces it names, a highlight for the one phrase that carries the idea, and green recalls if the big question is about something from earlier (e.g. “part 4's lane limit $|e_y|\le1$ can't stay during a lane change”). Nothing has to be bold or highlighted, but a short list of bold pieces and one highlight usually help.
+        - **Diagrams**: think twice. If the plan is a flow or a structure, a numbered figure right after the callout is usually clearer. Put one inside, right after the sentence it shows, if it's the clearest way to show the callout's main claim (e.g. the corridor narrowing beside an obstacle).
+        - It replaces the section's opening sentences. Don't repeat its content in the text right after it, and don't display its equations again later: refer back to them.
+        - No derivations, examples, or red equations inside.
+        - **`bigpicture` or `intuition`?** `bigpicture` comes before the details, and says what we're about to do and why. `intuition` comes after a result, and says why it makes sense.
+        - **`bigpicture` or `key`?** `key` holds a result to remember. `bigpicture` is the plan that the results fit into.
+        - **Example**:
+            
+            ```markdown
+            > [!bigpicture] Three changes to the MPC, and nothing else
+            >
+            > 1. **A lateral reference in the cost**: $300\,e_{y,k}^2$ becomes $300\,(e_{y,k}-e_{y,ref,k})^2$, so the car tracks $d(t)$ instead of $e_y=0$.
+            > 2. **A heading reference**: the heading that goes with $d(t)$, so that the two tracking terms don't pull against each other.
+            > 3. **A corridor instead of the lane limit**: part 4's $|e_{y,k}|\le1$ m becomes $e_{y,min,k}\le e_{y,k}\le e_{y,max,k}$, spanning both lanes during the change.
+            >
+            > <mark>All three are numbers known before each solve</mark>, so the model and the solvers' structure stay as they are.
+            ```
+            
     - A `key` callout should make sense on its own: the statement, the conditions under which it holds, and the meaning of any symbol that wasn't just defined. Keep the motivation, proof, and examples out of it.
     - Name the result by what the source calls it (theorem, lemma, law, etc.). Don't call something a theorem if it's an empirical law, a definition, or an approximation.
     - Every numerical example goes in an `example` callout, including short ones.
-    - A derivation of one or two lines can stay in the text. Anything longer goes in a `derivation` callout, with its result in a `key` callout right after if it's a main pointer.
-    - Motivation, transitions, and figures stay outside of callouts. They're the thread that connects everything.
+    - A derivation of one or two lines can stay in the text. Anything longer goes in a `derivation` callout. Its result also goes outside it: in a `key` callout if it's a main pointer, otherwise in the text, preferably before the derivation (see the Skim Path section).
+    - Motivation, transitions, and figures stay outside of callouts (except a `bigpicture`'s own figure, see above). They're the thread that connects everything.
 - **Don't overuse them**: if everything is highlighted, nothing stands out.
     - Only use `key` for what a reader should remember a month later. Ordinary definitions just need bold text.
     - Connect callouts with at least a sentence of regular text where the link between them isn't obvious. Don't nest callouts.
 
+### The Skim Path
+
+The **skim path** is what stands out on the page: headings, callout titles, `bigpicture` and `key` callouts, highlights, bold terms, red equations, and figure captions. A reader who reads only the skim path should get about 90 % of the main takeaways. The rest (explanations, examples, derivations, and asides) is for when they're confused or curious, and they should be able to read it after the skim path, not instead of it.
+
+- **The why, then the what**. For each main result, the skim path should carry both, in this order:
+    1. **The why**: a highlight just before the result that says what problem it solves, or what it represents.
+        - **Example**: “<mark>the lane limit has to widen to cover both lanes while the car moves between them</mark>”, right before the `key` callout with the corridor's bounds.
+    2. **The what**: the result itself, in a `key` callout or as a highlighted inline equation.
+    - A reader who jumps to a `key` callout should already know from the highlight above it why it's there. Every symbol in it should be defined either in the callout or in the skim path before it.
+    - At the level of a whole section, the why and the plan go in a `bigpicture` callout at its start. At the level of one result, they go in a highlight right before its `key` callout.
+- **Derivations are supplemental**. The reader should be able to skip every `derivation` callout and still have every result, equation, and claim that the note uses.
+    - State the result first, outside the derivation (in a `key` callout if it's a main pointer), then derive it. If the derivation reads better first, restate the result after it, outside the callout, even if it was already stated inside.
+    - Nothing that later text needs may appear only inside a derivation: no definition (e.g. a cost $J$ that a later table compares), no relation (e.g. $\dot d=v\sin\theta$, which later sections use), and no assumption.
+    - Introduce each derivation with what it shows, so the reader knows what they're skipping (e.g. “The derivation below shows where the table comes from.”).
+- **Requirements and setups stand out, not just results**. Highlight these where they first appear, with one or two sentences on where they come from:
+    - the conditions that a solution must meet (e.g. the six end conditions of a curve), and why
+    - a substitution or standard form that the rest of the section builds on (e.g. writing every profile as $d=d_{start}+\Delta d\,p(\tau)$, so that only the shape $p$ has to be found)
+    - Otherwise the result that follows looks like it came from nowhere.
+- **Explain the basic relations, don't just use them**. If an equation follows from geometry or a definition (e.g. a velocity split into a part along the road, $v\cos\theta$, and a part across it, $v\sin\theta$), say so in a sentence, and draw it if a beginner might not see it. Don't leave it as the unexplained first line of a derivation.
+- **Say what kind of number each quantity is**:
+    - **Chosen**: a design choice. Give the value, and why it was picked.
+    - **Computed**: say from what, and where the result is used.
+    - **Inherited**: from which part or source, which exact constraint or quantity it is, and why it has that value.
+    - Words like “allowed”, “limit”, “budget”, or “the MPC's limit” need a subject: who allows it, which limit, and what it applies to. If a limit applies to a sum, say what's being summed.
+- **Name what a short phrase refers to**. A phrase like “removes it at no cost” sends the reader searching for “it” and “cost”. Write out what “it” is (“removes the jump in wheel angle”) and what the cost would have been (“without raising the peak lateral acceleration”).
+    - When a derived quantity gets a name (e.g. a “budget”), define it in plain words: what it represents, how it's computed, and where it's used next.
+- **Separate need-to-know from nice-to-know**. If a section contains mechanics that only matter for building it (e.g. how each solver's matrices change), open it with a highlighted takeaway of what the rest of the note relies on. Then say that the details are only needed to implement it, and move them to the implementation section, or put them in a `derivation` or `aside` callout.
+- **Not everything should stand out**. A section that's there for the curious (e.g. a table comparing alternatives that weren't chosen) can have no highlights or callouts at all. Aim for one or two highlights per subsection, and one `key` callout per main result. If a highlight doesn't carry a why or a what that a skimmer needs, remove it.
+- **A pattern that works**, from a note on lane changes:
+    
+    > <mark>The peaks of the derivatives are what the car and the passengers feel</mark>, so they are what we design the duration with.
+    >
+    > *[a folded `derivation` callout: how the peaks follow from the curve]*
+    >
+    > *[a `key` callout with the three peak formulas]*
+    
+    The highlight gives the why, the `key` callout gives the what, and the derivation is only there for a reader who wants to check it. Skipping it costs nothing. Here the derivation comes first, which is fine because the result is stated again outside it.
+
 ### Math and Derivations
 
 - **Before the math**: say what we're solving for, what we already know, and why we want it. For a long derivation, outline the plan in 1~3 sentences.
+- **Result before proof**: state the result outside the `derivation` callout, before it where possible, so that the derivation can be skipped (see the Skim Path section).
 - **Symbols**:
     - Define every symbol the first time it appears, including its units, dimensions, and coordinate frame where relevant. For equations with several symbols, use a “where:” list right after.
     - Use the source's notation, so the reader can go back and forth between the note and the lecture.
@@ -318,7 +463,24 @@ The reader should be able to skim the note and tell key points, examples, deriva
     - $z_1,z_2$: the measurements (m)
     - $e_1,e_2$: the measurement errors (m), which are independent, have zero mean, and have variances $\sigma_1^2$ and $\sigma_2^2$ (m²)
     
-    The plan is to take a weighted average, find its variance, then pick the weight that minimizes it.
+    The answer is a weighted average in which <mark>each sensor's weight is the other sensor's share of the total variance</mark>, so the less noisy sensor counts more:
+    
+    > [!key] Combining two measurements
+    >
+    > For independent, zero-mean errors, the estimate with the lowest variance is:
+    >
+    > $$
+    > \color{red}
+    > \hat x=(1-K)z_1+Kz_2,\qquad K=\frac{\sigma_1^2}{\sigma_1^2+\sigma_2^2}
+    > $$
+    >
+    > where $K$ is the weight of the second sensor, and $1-K$ that of the first.
+    
+    > [!intuition] Trust the better sensor more
+    >
+    > The noisier the first sensor is, the more weight the second one gets. If the second were perfect ($\sigma_2\to0$), then $K\to1$ and we'd ignore the first.
+    
+    The derivation below shows why this weight is the best one: take a weighted average, find its variance, then pick the weight that minimizes it.
     
     > [!derivation]+ The best weight
     >
@@ -355,19 +517,6 @@ The reader should be able to skim the note and tell key points, examples, deriva
     > $$
     >
     > This is a minimum because the second derivative, $2\sigma_1^2+2\sigma_2^2$, is positive.
-    
-    > [!key] Combining two measurements
-    >
-    > For independent, zero-mean errors, the estimate with the lowest variance is:
-    >
-    > $$
-    > \color{red}
-    > \hat x=(1-K)z_1+Kz_2,\qquad K=\frac{\sigma_1^2}{\sigma_1^2+\sigma_2^2}
-    > $$
-    
-    > [!intuition] Trust the better sensor more
-    >
-    > The noisier the first sensor is, the more weight the second one gets. If the second were perfect ($\sigma_2\to0$), then $K\to1$ and we'd ignore the first.
     
     > [!example] Two distance sensors
     >
@@ -435,6 +584,13 @@ Only include this if the source has code, or if an algorithm is easier to follow
         - **Example**: in a plot of acceleration against speed, say that the speed is the current one, and not the speed at which the test started.
         - Only do this for the few plots that need it. Most plots are clear from their axes and a short introduction, and extra explanation makes them harder to read. Concision and clarity come first.
 - **Geometry and physical setups**: draw the coordinate axes, name the frames, and label every length, angle, and vector that the derivation uses.
+- **A labeled diagram for every key formula**: where possible, pair each key result (a `key` callout or red equation) with a diagram that points out every component of the formula. If a formula has $r$, $t$, $s$ and $p$ in it, the reader should be able to find $r$, $t$, $s$ and $p$ in the picture.
+    - Use the formula's own symbols on the drawing: dots for points, arrows for vectors, brackets or double arrows for lengths and times, arcs for angles.
+    - Where the formula adds terms, draw the pieces end to end, so the sum can be read off (e.g. $r_c$, $m$ and $r_{c,i}$ as three consecutive brackets).
+    - If the result is a procedure (e.g. a linearization or a projection), show it in steps: the ingredients, then what is done with them, then what the result allows and forbids.
+    - A schematic with realistic but illustrative values is fine. Say in the text that it is illustrative.
+    - If an existing figure already shows the setting, add the labels to it instead of drawing a new one. Place the diagram right before or after the key callout.
+    - Skip it only when there is nothing to draw, such as a purely algebraic identity or a cost weight.
 - **System and process diagrams**:
     - The nodes should include the component/process name and a brief explanation of what it does. If it's from a provided codebase, include the filename or function name as well.
     - The arrows should be labeled with what's being passed, using the note's symbols. Include rates if the source gives them.
@@ -447,7 +603,7 @@ Only include this if the source has code, or if an algorithm is easier to follow
 ### Reference Guide
 
 - The following samples should have also been attached along with this guide:
-    - “Sample_Lecture_Note_Aerodynamics.md” is the main reference. It was made from a real 17-page lecture summary, so it also shows how to reorder a source, fill in skipped steps, list corrections, and recreate hand-drawn figures. It follows all rules in this guide, including highlights, explaining figures before they appear, and separating things that look related.
+    - “Sample_Lecture_Note_Aerodynamics.md” is the main reference. It was made from a real 17-page lecture summary, so it also shows how to reorder a source, fill in skipped steps, list corrections, and recreate hand-drawn figures. It follows all rules in this guide, including highlights, explaining figures before they appear, and separating things that look related. It was written before the Skim Path section and the `bigpicture` callout were added, so where they differ, this guide wins.
     - “Sample_Lecture_Note.md” is a shorter note on stereo depth. It shows a part in the middle of a series, and a Mermaid diagram. It was written before highlights were added, so it doesn't contain any.
 - Study how they open, how they add one complication at a time, how short their paragraphs are, and how they handle callouts, derivations, and figures. Don't copy their section titles or length, since those depend on the source material.
 
@@ -456,7 +612,7 @@ Only include this if the source has code, or if an algorithm is easier to follow
 The callouts and colors need two VS Code extensions. Without them, callouts appear as plain block quotes that start with `[!type]`.
 
 1. **Markdown GitHub Alerts & Obsidian Callouts** (`saeris.markdown-github-alerts`): turns `> [!type]` block quotes into callouts.
-2. **Lecture Note Styles** (`vscode-extension/lecture-note-styles.vsix`, next to this guide): adds the emoji, label, and color of each type, and the color of the highlights.
+2. **Lecture Note Styles** (`vscode-extension/lecture-note-styles.vsix`, next to this guide): adds the emoji, label, and color of each type, and the color of the highlights. Version 1.2.0 added `bigpicture`, and 1.2.1 made it solid yellow. With an older version installed, it shows as a plain blue callout. After installing a new version, run “Developer: Reload Window”.
 
 - To set up a new computer, open the Extensions panel → “…” → “Install from VSIX…”, and pick the second one. The first is installed along with it.
 - To change a color or label, edit `vscode-extension/lecture-notes.css`, increase the version in `package.json`, run `build_vsix.py`, and install it again.
@@ -473,11 +629,22 @@ The callouts and colors need two VS Code extensions. Without them, callouts appe
     - Do any two things share a name, input, or symbol? Does the note say outright whether they're related?
     - At the end of each section, write down the questions you'd still have. Answer each of them where it comes up.
     - Can you say at any point what the end goal is, and how the current section contributes to it?
+    - Golden rule: does every new method, equation, step, and term start from what the reader already has (and, where it applies, what's wrong with it), and does every technical property say what it buys?
 3. Re-check the math: signs, units, indices, and every numerical example.
 4. Is every sentence needed? Is anything explained twice?
-5. Skim it: read only the headings, callout titles, highlights, and red equations. Do they tell the main story? Is every example, derivation, and recall in its own format?
+5. Skim it: read only the skim path (headings, callout titles, `bigpicture` and `key` callouts, highlights, bold terms, red equations, and captions).
+    - Do they tell the main story? Is every example, derivation, and recall in its own format?
+    - Before each `key` callout, does the skim path say why it's there, and define every symbol in it?
+    - Does every key formula have a diagram that points out each of its components, where one can be drawn?
+    - Are the requirements and setups that each result is built on visible, not only the results?
+    - Skip every `derivation` callout. Is every result, definition, and relation that the note uses still stated somewhere else?
+    - For every parameter, is it clear whether it's chosen, computed, or inherited, and from where?
+    - Does any short phrase (“it”, “this cost”, “the budget”) leave you unsure what it refers to?
+    - Is anything highlighted that a skimmer doesn't need?
+    - Does every major section that needs a map start with a `bigpicture` callout, and does the text after it avoid repeating it?
 6. Do all equations, callouts, diagrams, images, and links render?
-7. When handing over the note, list any corrections made to the source, anything unreadable, and any substantial additions.
+7. If this was a revision: was every guideline applied, not only the new ones? Is the note the same length or shorter, unless content was missing? Does any sentence or callout read like a patch, repeating what's next to it?
+8. When handing over the note, list any corrections made to the source, anything unreadable, and any substantial additions.
 
 ### Math Notation Conventions
 

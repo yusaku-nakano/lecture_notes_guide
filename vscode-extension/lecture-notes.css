@@ -13,6 +13,10 @@
 
 body {
   --ln-key: #c62828;
+  --ln-bigpicture: #d9a400;
+  --ln-bigpicture-text: #7a5a00;
+  --ln-bigpicture-bg: #fff7d1;
+  --ln-bigpicture-mark: #ffd84d;
   --ln-intuition: #7b3fb5;
   --ln-derivation: #46627a;
   --ln-example: #1558b0;
@@ -26,6 +30,10 @@ body {
 body.vscode-dark,
 body.vscode-high-contrast:not(.vscode-high-contrast-light) {
   --ln-key: #ff7b72;
+  --ln-bigpicture: #ffd23f;
+  --ln-bigpicture-text: #ffd23f;
+  --ln-bigpicture-bg: rgb(255 210 63 / 12%);
+  --ln-bigpicture-mark: rgb(255 210 63 / 45%);
   --ln-intuition: #c9a1ff;
   --ln-derivation: #a3b8cc;
   --ln-example: #7ab8ff;
@@ -37,6 +45,7 @@ body.vscode-high-contrast:not(.vscode-high-contrast-light) {
 }
 
 [data-alert="key"]        { --ln: var(--ln-key); }
+[data-alert="bigpicture"] { --ln: var(--ln-bigpicture); }
 [data-alert="intuition"]  { --ln: var(--ln-intuition); }
 [data-alert="derivation"] { --ln: var(--ln-derivation); }
 [data-alert="example"]    { --ln: var(--ln-example); }
@@ -46,13 +55,14 @@ body.vscode-high-contrast:not(.vscode-high-contrast-light) {
 /* ── Emoji and label of each type ───────────────────────────────────────── */
 
 [data-alert="key"]        > .markdown-alert-title::before { content: "📌 KEY"; }
-[data-alert="intuition"]  > .markdown-alert-title::before { content: "💡 INTUITION"; }
+[data-alert="bigpicture"] > .markdown-alert-title::before { content: "💡 BIG PICTURE"; }
+[data-alert="intuition"]  > .markdown-alert-title::before { content: "🧠 INTUITION"; }
 [data-alert="derivation"] > .markdown-alert-title::before { content: "🧮 DERIVATION"; }
 [data-alert="example"]    > .markdown-alert-title::before { content: "✏️ EXAMPLE"; }
 [data-alert="warning"]    > .markdown-alert-title::before { content: "⚠️ WARNING"; }
 [data-alert="aside"]      > .markdown-alert-title::before { content: "💬 ASIDE"; }
 
-.markdown-alert:is([data-alert="key"], [data-alert="intuition"], [data-alert="derivation"],
+.markdown-alert:is([data-alert="key"], [data-alert="bigpicture"], [data-alert="intuition"], [data-alert="derivation"],
     [data-alert="example"], [data-alert="warning"], [data-alert="aside"]) {
   border: 0;
   border-inline-start: 4px solid var(--ln);
@@ -86,6 +96,19 @@ body.vscode-high-contrast:not(.vscode-high-contrast-light) {
   border-inline-start-width: 7px;
 }
 .markdown-alert[data-alert="key"] > .markdown-alert-title { font-size: 1.08em; }
+
+/* Big picture: a yellow block at the start of a section, the question it
+   answers and the plan. A solid yellow fill, so it can't be mistaken for the
+   blue examples, and darker highlights, so they still show on the yellow. */
+.markdown-alert[data-alert="bigpicture"] {
+  border-inline-start-width: 7px;
+  background-color: var(--ln-bigpicture-bg);
+}
+.markdown-alert[data-alert="bigpicture"] > .markdown-alert-title {
+  font-size: 1.08em;
+  color: var(--ln-bigpicture-text);
+}
+.markdown-alert[data-alert="bigpicture"] mark { background-color: var(--ln-bigpicture-mark); }
 
 /* Examples: all text and math in blue */
 .markdown-alert[data-alert="example"] { color: var(--ln); }
@@ -136,7 +159,7 @@ mark > strong { font-weight: inherit; }
 
 /* ── Layout, only for documents that contain lecture callouts ───────────── */
 
-body:has([data-alert="key"], [data-alert="example"], [data-alert="derivation"]) {
+body:has([data-alert="key"], [data-alert="bigpicture"], [data-alert="example"], [data-alert="derivation"]) {
   max-width: 860px;
   margin-inline: auto;
   line-height: 1.65;
